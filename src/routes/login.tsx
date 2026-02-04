@@ -87,7 +87,7 @@ function LoginPage() {
               </Button>
             </form>
           </CardContent>
-          <CardFooter className="justify-end gap-1">
+          <CardFooter className="justify-end gap-2">
             New here?
             <Link className={buttonVariants({ variant: 'link' })} to="/signup">
               Create account
