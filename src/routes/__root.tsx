@@ -1,21 +1,23 @@
+/// <reference types="vite/client" />
 import {
   HeadContent,
   Outlet,
   Scripts,
   createRootRouteWithContext,
   useRouteContext,
+  redirect,
 } from '@tanstack/react-router'
 import * as React from 'react'
 import { createServerFn } from '@tanstack/react-start'
 import { ConvexBetterAuthProvider } from '@convex-dev/better-auth/react'
 import type { ConvexQueryClient } from '@convex-dev/react-query'
 import type { QueryClient } from '@tanstack/react-query'
+//
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-
-import appCss from '../styles.css?url'
 import { authClient } from '@/lib/auth-client'
 import { getToken } from '@/lib/auth-server'
+import appCss from '../styles.css?url'
 
 const getAuth = createServerFn({ method: 'GET' }).handler(async () => {
   return await getToken()
@@ -50,6 +52,19 @@ export const Route = createRootRouteWithContext<{
 
     if (token) {
       ctx.context.convexQueryClient.serverHttpClient?.setAuth(token)
+    }
+
+    // Public routes that don't require authentication
+    const publicRoutes = ['/login', '/signup']
+    const isPublicRoute =
+      publicRoutes.includes(ctx.location.pathname) ||
+      ctx.location.pathname.startsWith('/api/auth')
+
+    // Redirect to login if not authenticated and not on a public route
+    if (!token && !isPublicRoute) {
+      throw redirect({
+        to: '/login',
+      })
     }
 
     return {
